@@ -8,114 +8,105 @@ from telegram.ext import (
     ContextTypes,
 )
 
+# Enable logging
 logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
 )
 logger = logging.getLogger(__name__)
 
+# Bot configuration
+APP_NAME: str = "Kayo SMT Products Bot"
+TOKEN: str = os.getenv("BOT_TOKEN")
+if not TOKEN:
+    raise ValueError("BOT_TOKEN environment variable not set!")
 
+# Product categories and models
 CATEGORIES = {
     "smt_pp": {
-        "title": "🏭 SMT P&P Machine",
-        "products": [
-            {
-                "id": "kayo_a4",
-                "name": "KAYO A4",
-                "description": (
-                    "دستگاه Pick & Place دسکتاپ با ۴ هد حرارتی\n\n"
-                    "✅ مناسب برای کارگاه‌های کوچک و مونتاژ PCB\n"
-                    "✅ سرعت بالا با دقت فوق‌العاده\n"
-                    "✅ کاربری آسان و مناسب برای مبتدی‌ها"
-                ),
-                "link": "https://kayosmt.ir/product/desktop-4-heads-kayo-a4/",
+        "name": "🔧 SMT P&P Machine",
+        "models": {
+            "kayo_a4": {
+                "name": "Kayo A4",
+                "description": "Compact pick and place machine with high precision and speed. Ideal for small to medium production runs.",
+                "link": "https://www.kayosmt.com/kayo-a4.html",
             },
-            {
-                "id": "kayo_a6l",
-                "name": "KAYO A6L",
-                "description": (
-                    "دستگاه Pick & Place با ۶ هد\n\n"
-                    "✅ مناسب برای خطوط تولید نیمه‌صنعتی\n"
-                    "✅ سرعت و دقت بالا با قابلیت ۳ بعدی\n"
-                    "✅ عملکرد پایدار در تولید مداوم"
-                ),
-                "link": "https://kayosmt.ir/product/6-heads-kayo-1706-3dsg/",
+            "kayo_a6l": {
+                "name": "Kayo A6L",
+                "description": "Advanced pick and place machine with enhanced placement speed and vision system. Suitable for diverse component sizes.",
+                "link": "https://www.kayosmt.com/kayo-a6l.html",
             },
-            {
-                "id": "kayo_a8l",
-                "name": "KAYO A8L",
-                "description": (
-                    "دستگاه Pick & Place حرفه‌ای با ۸ هد\n\n"
-                    "✅ مناسب برای خطوط تولید صنعتی\n"
-                    "✅ حداکثر سرعت و دقت در مونتاژ PCB\n"
-                    "✅ بهترین انتخاب برای تولید انبوه"
-                ),
-                "link": "https://kayosmt.ir/product/8-heads-kayo-a8l/",
+            "kayo_a8l": {
+                "name": "Kayo A8L",
+                "description": "High-end pick and place machine designed for large-scale production with maximum accuracy.",
+                "link": "https://www.kayosmt.com/kayo-a8l.html",
             },
-        ],
+        },
     },
     "screen_printer": {
-        "title": "🖨 Screen Printer",
-        "products": [
-            {
-                "id": "kayo_p1000",
-                "name": "KAYO P1000",
-                "description": (
-                    "دستگاه چاپ صفحه (Screen Printer) دستی\n\n"
-                    "✅ مناسب برای کارگاه‌های کوچک\n"
-                    "✅ کاربری آسان با دقت بالا\n"
-                    "✅ قیمت مناسب برای شروع کار"
-                ),
-                "link": "https://kayosmt.ir/product/manual-kayo-p1000/",
+        "name": "🖨 Screen Printer",
+        "models": {
+            "kayo_p1000": {
+                "name": "Kayo P1000",
+                "description": "Semi-automatic screen printer with precise alignment and stable performance for SMT production lines.",
+                "link": "https://www.kayosmt.com/kayo-p1000.html",
             },
-            {
-                "id": "kayo_5088",
-                "name": "KAYO 5088",
-                "description": (
-                    "دستگاه چاپ صفحه نیمه‌اتوماتیک\n\n"
-                    "✅ مناسب برای خطوط تولید متوسط\n"
-                    "✅ دقت و سرعت بالا با تنظیمات دقیق\n"
-                    "✅ کاهش خطای انسانی در چاپ"
-                ),
-                "link": "https://kayosmt.ir/product/semi-automatic-kayo-5088/",
+            "kayo_5088": {
+                "name": "Kayo 5088",
+                "description": "High-precision screen printer with advanced features for professional PCB assembly.",
+                "link": "https://www.kayosmt.com/kayo-5088.html",
             },
-        ],
+        },
+    },
+    "reflow_oven": {
+        "name": "🔥 Reflow Oven",
+        "models": {
+            "reflow_a": {
+                "name": "Reflow Oven A-Series",
+                "description": "Efficient reflow soldering oven with precise temperature control for high-quality solder joints.",
+                "link": "https://www.kayosmt.com/reflow-oven.html",
+            },
+        },
+    },
+    "wave_soldering": {
+        "name": "🌊 Wave Soldering",
+        "models": {
+            "wave_a": {
+                "name": "Wave Soldering Machine",
+                "description": "Reliable wave soldering equipment for through-hole component assembly with excellent results.",
+                "link": "https://www.kayosmt.com/wave-soldering.html",
+            },
+        },
+    },
+    "equipment": {
+        "name": "⚙️ Equipment",
+        "models": {
+            "equipment_a": {
+                "name": "SMT Equipment",
+                "description": "Essential SMT production equipment and accessories for complete assembly lines.",
+                "link": "https://www.kayosmt.com/equipment.html",
+            },
+        },
+    },
+    "aoi": {
+        "name": "🔍 AOI",
+        "models": {
+            "aoi_a": {
+                "name": "AOI Inspection System",
+                "description": "Advanced Automated Optical Inspection system for detecting soldering defects and component placement errors.",
+                "link": "https://www.kayosmt.com/aoi.html",
+            },
+        },
     },
 }
 
 
-def build_main_menu():
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    """Send welcome message with main menu."""
     keyboard = []
-    for cat_id, cat_data in CATEGORIES.items():
-        keyboard.append(
-            [InlineKeyboardButton(cat_data["title"], callback_data=f"cat:{cat_id}")]
-        )
-    keyboard.append(
-        [InlineKeyboardButton("📞 تماس با ما", url="https://kayosmt.ir/contact/")]
-    )
-    return InlineKeyboardMarkup(keyboard)
+    for cat_key, cat_data in CATEGORIES.items():
+        keyboard.append([InlineKeyboardButton(cat_data["name"], callback_data=f"cat_{cat_key}")])
 
+    reply_markup = InlineKeyboardMarkup(keyboard)
 
-def build_category_menu(cat_id):
-    cat = CATEGORIES[cat_id]
-    keyboard = []
-    for product in cat["products"]:
-        keyboard.append(
-            [InlineKeyboardButton(f"  {product['name']}", callback_data=f"prod:{product['id']}")]
-        )
-    keyboard.append(
-        [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="back:main")]
-    )
-    return InlineKeyboardMarkup(keyboard)
-
-
-def build_product_keyboard(product, parent_cat_id):
-    return InlineKeyboardMarkup(
-        [
-            [InlineKeyboardButton("🌐 مشاهده کامل در سایت", url=product["link"])],
-            [
-                InlineKeyboardButton(
-                    "🔙 بازگشت به دسته",
-                    callback_data=f"cat:{parent_cat_id}",
-                )
-        …
+    if update.message:
+        await update.messa…
